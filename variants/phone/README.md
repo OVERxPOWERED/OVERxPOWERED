@@ -7,9 +7,9 @@
 <img src="assets/arsenal.svg" width="100%" alt="Arsenal"/>
 <img src="assets/work-title.svg" width="100%" alt="Recent work"/>
 <a href="https://github.com/OVERxPOWERED/AGNITIA-TERRA06"><img src="assets/work-1.svg" width="100%" alt="AGNITIA-TERRA06"/></a>
-<a href="https://github.com/OVERxPOWERED/MediKioskFront"><img src="assets/work-2.svg" width="100%" alt="MediKioskFront"/></a>
-<a href="https://github.com/OVERxPOWERED/General-Store-Manager"><img src="assets/work-3.svg" width="100%" alt="General-Store-Manager"/></a>
-<a href="https://github.com/OVERxPOWERED/Sticky-Notes-App"><img src="assets/work-4.svg" width="100%" alt="Sticky-Notes-App"/></a>
+<a href="https://github.com/OVERxPOWERED/Sticky-Notes-App"><img src="assets/work-2.svg" width="100%" alt="Sticky-Notes-App"/></a>
+<a href="https://github.com/OVERxPOWERED/RollsRoyce-Web-clone"><img src="assets/work-3.svg" width="100%" alt="RollsRoyce-Web-clone"/></a>
+<a href="https://github.com/OVERxPOWERED/Shortcuts"><img src="assets/work-4.svg" width="100%" alt="Shortcuts"/></a>
 <img src="assets/oss-title.svg" width="100%" alt="Open source"/>
 <a href="https://github.com/NetPranav/LazyLayout"><img src="assets/oss-1.svg" width="100%" alt="LazyLayout"/></a>
 <a href="https://github.com/kapilkurchaniya/mediflow"><img src="assets/oss-2.svg" width="100%" alt="mediflow"/></a>
