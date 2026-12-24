@@ -2,13 +2,12 @@
 """
 build_profile.py
 Self-contained builder for OVERxPOWERED's GitHub profile README:
-"Edition K — Living World, Alive" (1200 x 3460).
+"Edition K — Living World, Seamless" (1200 x 3460).
 
-Uses fresh `lw3-` filenames to bypass GitHub CDN / browser caches, restores
-the real 53-week dated meteor shower contribution graph (rolling 12 months
-ending on TODAY), keeps the painting seamless across sky/ocean/dunes, and makes
-GitHub / LinkedIn / Email genuinely clickable directly inside the ocean bar
-and footer bar (with ZERO separate black links box underneath).
+Renders the entire painted world as ONE unbroken SVG (`lw4-world.svg`) so GitHub
+Markdown's `line-height` / `img` baseline rules can never slice black horizontal
+cracks across the ocean or desert footer. Genuine clickable links live in a
+clean, matching painted-style pill row directly beneath the artwork.
 """
 import base64
 import datetime
@@ -460,6 +459,38 @@ COMMON_FILTERS = '''
 '''
 
 
+def write_pill_button(name, width, label, icon_svg, accent=False):
+    h = 40
+    stroke = "#E5A952" if accent else "#CBBCA0"
+    stroke_op = "0.62" if accent else "0.34"
+    txt_col = "#F3CE8C" if accent else "#E5DAC6"
+    bg_top = "#262018" if accent else "#1D1C1A"
+    bg_bot = "#191612" if accent else "#141413"
+    glow = (
+        f'<ellipse cx="{width/2:.1f}" cy="{h/2:.1f}" rx="{width*0.36:.1f}" ry="13" '
+        f'fill="#E5A952" opacity="0.14" filter="url(#btnGlow)"/>'
+        if accent else ""
+    )
+    svg = (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" viewBox="0 0 {width} {h}">'
+        f'<defs>'
+        f'<style>{font_css(("opensans_b",))}</style>'
+        f'<linearGradient id="btnBg" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{bg_top}"/><stop offset="1" stop-color="{bg_bot}"/>'
+        f'</linearGradient>'
+        f'<filter id="btnGlow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>'
+        f'</defs>'
+        f'<rect x="1" y="1" width="{width-2}" height="{h-2}" rx="19" fill="url(#btnBg)" stroke="{stroke}" stroke-opacity="{stroke_op}" stroke-width="1.15"/>'
+        f'{glow}'
+        f'<g transform="translate(26 20)">{icon_svg}</g>'
+        f'<text x="{(width+18)/2:.1f}" y="24.5" font-family="{SANS}" font-size="13.2" font-weight="700" '
+        f'fill="{txt_col}" text-anchor="middle" letter-spacing="0.25">{esc(label)}</text>'
+        f'</svg>'
+    )
+    with open(os.path.join(OUT, name), "w") as f:
+        f.write(svg)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     # Remove any legacy SVG files so assets/ stays spotless & cache-clean
@@ -469,7 +500,7 @@ def main():
 
     master = build_master_canvas()
 
-    # ── Band A (y=0..1136): ENTIRE shore + surfer + wet sand + submerged ocean hero (ZERO internal seams!)
+    # ── Shore + surfer + wet sand + submerged ocean hero
     row0 = [(96, 186, -6), (212, 206, 5), (328, 182, -4), (446, 200, 7), (564, 178, -5), (684, 202, 6), (804, 180, -7), (924, 200, 4), (1044, 182, -5)]
     row1 = [(164, 316, 6), (308, 336, -5), (456, 318, 4), (606, 338, -6), (756, 318, 7), (904, 336, -4), (1062, 314, 5)]
     pebs = "".join(tide_pebble(STACK_ITEMS[i][0], STACK_ITEMS[i][1], px, py, r=21, base_ang=ang, row=0, idx=i) for i, (px, py, ang) in enumerate(row0))
@@ -503,7 +534,7 @@ def main():
         f'<animate attributeName="opacity" values="0.14;0.42;0.14" dur="{bdur}s" repeatCount="indefinite"/></circle>'
         for bx, by, br, bd, bdur in [(462, 924, 2.3, 44, 11.2), (736, 868, 1.8, 36, 9.8), (548, 1044, 2.6, 52, 13.4), (668, 990, 1.5, 32, 10.6), (392, 1004, 1.9, 40, 12.1)]
     )
-    top_defs = COMMON_FILTERS + '''
+    top_defs = '''
     <filter id="sandCarve" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter>
     <filter id="submergedTitle" x="-6%" y="-12%" width="112%" height="124%">
       <feTurbulence type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="2" seed="9" result="warp"/>
@@ -547,19 +578,8 @@ def main():
         </g>
         {b_front}'''
     )
-    write_band("lw3-top.svg", master, 0, 0, W, 1136, top_body, defs=top_defs, font_keys=("freeserif", "opensans", "opensans_b", "patrick", "libmono"))
 
-    # ── Clickable Ocean Links Row (y=1136..1206) — genuinely clickable GitHub / LinkedIn / Email!
-    gh_icon = '<path d="M-7,1.5 C-7,-2.6 -3.9,-5.8 0,-5.8 C3.9,-5.8 7,-2.6 7,1.5 C7,4.7 4.9,7.4 2,8.4 C1.6,8.5 1.5,8.2 1.5,8 L1.5,6.4 C1.5,5.8 1.3,5.4 1.1,5.2 C3,5 5,4.3 5,1 C5,0.1 4.7,-0.7 4.1,-1.3 C4.2,-1.5 4.5,-2.4 4,-3.5 C4,-3.5 3.3,-3.7 1.6,-2.6 C1,-2.8 0.5,-2.9 0,-2.9 C-0.5,-2.9 -1,-2.8 -1.6,-2.6 C-3.3,-3.7 -4,-3.5 -4,-3.5 C-4.5,-2.4 -4.2,-1.5 -4.1,-1.3 C-4.7,-0.7 -5,0.1 -5,1 C-5,4.3 -3,5 -1.1,5.2 C-1.3,5.4 -1.4,5.7 -1.5,6.1 C-1.9,6.3 -2.9,6.6 -3.5,5.5 C-3.8,5 -4.2,4.9 -4.5,4.9 C-4.9,4.9 -4.5,5.2 -4.3,5.4 C-3.8,5.7 -3.5,6.5 -3.3,6.8 C-2.9,7.4 -2,7.3 -1.5,7.2 L-1.5,8 C-1.5,8.2 -1.6,8.5 -2,8.4 C-4.9,7.4 -7,4.7 -7,1.5 Z" fill="#C4D4D6" opacity="0.86"/>'
-    li_icon = f'<rect x="-6.2" y="-6.2" width="12.4" height="12.4" rx="2.2" fill="none" stroke="{OCEAN_MID}" stroke-width="1.25" opacity="0.86"/><line x1="-2.8" y1="-1" x2="-2.8" y2="3.4" stroke="{OCEAN_MID}" stroke-width="1.3" stroke-linecap="round" opacity="0.86"/><circle cx="-2.8" cy="-3.2" r="0.85" fill="{OCEAN_MID}" opacity="0.86"/><path d="M0.3,3.4 L0.3,-1 M0.3,0.4 C0.8,-0.8 3.2,-1.0 3.2,0.7 L3.2,3.4" fill="none" stroke="{OCEAN_MID}" stroke-width="1.25" stroke-linecap="round" opacity="0.86"/>'
-    mail_icon = f'<rect x="-6.8" y="-4.6" width="13.6" height="9.2" rx="1.6" fill="none" stroke="{ACCENT_SOFT}" stroke-width="1.25" opacity="0.94"/><path d="M-6.3,-4.0 L0,0.6 L6.3,-4.0" fill="none" stroke="{ACCENT_SOFT}" stroke-width="1.25" stroke-linejoin="round" opacity="0.94"/>'
-    write_band("lw3-lpad.svg", master, 0, 1136, 405, 1206, "")
-    write_band("lw3-github.svg", master, 405, 1136, 528, 1206, f'<g transform="translate(458 1166)" filter="url(#oceanShadow)"><g transform="translate(-30 -1)">{gh_icon}</g><text x="-15" y="4.5" font-family="{SANS}" font-size="14.5" font-weight="700" fill="{OCEAN_MID}" opacity="0.92">GitHub</text></g>', defs=COMMON_FILTERS, font_keys=("opensans_b",))
-    write_band("lw3-linkedin.svg", master, 528, 1136, 678, 1206, f'<g transform="translate(594 1166)" filter="url(#oceanShadow)"><g transform="translate(-35 0)">{li_icon}</g><text x="-20" y="4.5" font-family="{SANS}" font-size="14.5" font-weight="700" fill="{OCEAN_MID}" opacity="0.92">LinkedIn</text></g>', defs=COMMON_FILTERS, font_keys=("opensans_b",))
-    write_band("lw3-email.svg", master, 678, 1136, 795, 1206, f'<g transform="translate(732 1166)" filter="url(#oceanShadow)"><circle cx="0" cy="0" r="30" fill="{ACCENT}" opacity="0.10" filter="url(#softGlowLg)"/><g transform="translate(-26 0)">{mail_icon}</g><text x="-11" y="4.5" font-family="{SANS}" font-size="14.5" font-weight="700" fill="{ACCENT_SOFT}" opacity="0.96">Email</text><line x1="-33" y1="12" x2="29" y2="12" stroke="{ACCENT}" stroke-opacity="0.64" stroke-width="1.0"/></g>', defs=COMMON_FILTERS, font_keys=("opensans_b",))
-    write_band("lw3-rpad.svg", master, 795, 1136, W, 1206, "")
-
-    # ── Band B (y=1206..3214): ENTIRE abyss + fish + languages + DATED METEOR SHOWER + twinkling stars + constellations + OSS + dunes + camel (ZERO internal seams!)
+    # ── Deep ocean + abyss + fish + languages + dated meteor shower + stars + constellations + OSS + dunes + camel
     d_bot = "".join(
         f'<line x1="{XL}" y1="{y}" x2="{XL+10}" y2="{y}" stroke="{OCEAN_HI}" stroke-opacity="0.34" stroke-width="0.9"/>'
         f'<text x="{XL+18}" y="{y+3.5}" font-family="{MONO_NUM}" font-size="10.2" fill="{OCEAN_MID}" opacity="0.72" filter="url(#oceanShadow)">{d}<tspan dx="8" font-family="{SANS}" font-size="10.2" fill="{OCEAN_LOW}">{lbl}</tspan></text>'
@@ -592,7 +612,6 @@ def main():
         + fish_svg(298, 1636, 0.50, False, "#31495A", "#7594A3", 0.34, 46, 23.5, -6.0)
     )
 
-    # Restored dated 53-week meteor shower contribution graph + quiet twinkling stars!
     meteor_defs, meteor_graph = dated_meteor_shower(y_center=2034)
     rng_s = random.Random(108)
     stars = "".join(
@@ -600,7 +619,6 @@ def main():
         f'<animate attributeName="opacity" values="{rng_s.uniform(0.14,0.32):.2f};{rng_s.uniform(0.58,0.92):.2f};{rng_s.uniform(0.14,0.32):.2f}" dur="{rng_s.uniform(3.4,8.2):.1f}s" begin="{rng_s.uniform(-6.0,0.0):.1f}s" repeatCount="indefinite"/></circle>'
         for i in range(28)
     )
-    # Two subtle ambient falling stars gliding calmly below the dated meteor arch
     amb_specs = [(210, 2178, 134, 64, 84, WARM_HI, "#FFFFFF", 16.0, -1.4), (826, 2248, 118, 56, 76, ACCENT, "#FFF2D0", 19.0, 6.2)]
     amb_defs, amb_bodies = [], []
     for i, (sx, sy, dx, dy, tlen, col, core, dur, beg) in enumerate(amb_specs):
@@ -697,53 +715,62 @@ def main():
         <image href="{c_uri}" x="0" y="0" width="{cw}" height="{ch}" opacity="0.94"/></g>
     </g></g>''')
 
-    mid_defs = COMMON_FILTERS + '''
-    <filter id="sandCarve" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    # ── Painted desert footer (signature + metadata only; real clickable links sit cleanly below!)
+    fy = 3294
+    pig_defs = '<filter id="paintedPigment" x="-4%" y="-12%" width="108%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.24" numOctaves="2" seed="17" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>'
+    rule_grad = f'<linearGradient id="sandStroke" gradientUnits="userSpaceOnUse" x1="{XL}" y1="0" x2="{XR}" y2="0"><stop offset="0" stop-color="#CBBCA0" stop-opacity="0"/><stop offset="0.18" stop-color="#CBBCA0" stop-opacity="0.34"/><stop offset="0.72" stop-color="#D8C4A0" stop-opacity="0.28"/><stop offset="1" stop-color="#CBBCA0" stop-opacity="0"/></linearGradient>'
+    footer_body = (
+        f'<g filter="url(#paintedPigment)">'
+        f'<path d="M{XL},{fy-56} Q360,{fy-64} 620,{fy-54} T{XR},{fy-58}" fill="none" stroke="url(#sandStroke)" stroke-width="1.1"/>'
+        f'<text x="{XL}" y="{fy}" font-family="{DISPLAY}" font-style="italic" font-size="40" fill="#DACCB0" opacity="0.88" letter-spacing="-0.4">Burhanuddin Bohra</text>'
+        f'<text x="{XL}" y="{fy+30}" font-family="{DISPLAY}" font-size="16" fill="#B9AA92" opacity="0.78">Full-stack web apps and Wayland desktop tools, built on Arch Linux.</text>'
+        f'<text x="{XL}" y="{fy+56}" font-family="{MONO_NUM}" font-size="11.2" fill="#A0927C" opacity="0.68">Synced {TODAY} UTC</text>'
+        f'<text x="{XR}" y="{fy-2}" font-family="{HAND}" font-size="19" fill="#E4A952" text-anchor="end" opacity="0.88" letter-spacing="1.0">OVERxPOWERED</text>'
+        f'<text x="{XR}" y="{fy+30}" font-family="{DISPLAY}" font-style="italic" font-size="16.5" fill="#B4A58E" text-anchor="end" opacity="0.76">Wet sand above, deep water between, dry sand below.</text>'
+        f'</g>'
+    )
+
+    world_defs = COMMON_FILTERS + top_defs + '''
     <filter id="submergedDeep0" x="-10%" y="-25%" width="120%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.032" numOctaves="2" seed="11" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="b"/><feGaussianBlur in="b" stdDeviation="0.45"/></filter>
     <filter id="submergedDeep1" x="-10%" y="-25%" width="120%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.016 0.036" numOctaves="2" seed="13" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.0" xChannelSelector="R" yChannelSelector="G" result="b"/><feGaussianBlur in="b" stdDeviation="0.65"/></filter>
     <filter id="submergedDeep2" x="-10%" y="-25%" width="120%" height="150%"><feGaussianBlur stdDeviation="0.52"/></filter>
-    ''' + meteor_defs + "".join(amb_defs)
+    ''' + meteor_defs + "".join(amb_defs) + pig_defs + rule_grad
+
+    # ── Single completely unbroken SVG (ZERO horizontal seams anywhere!)
     write_band(
-        "lw3-mid.svg", master, 0, 1206, W, 3214,
-        d_bot + jelly_halo + b_bot + currents + fishes + stars + meteor_graph + "".join(amb_bodies) + "".join(desert),
-        defs=mid_defs, font_keys=("freeserif", "opensans", "patrick", "libmono"),
+        "lw4-world.svg", master, 0, 0, W, H,
+        top_body + d_bot + jelly_halo + b_bot + currents + fishes + stars + meteor_graph + "".join(amb_bodies) + "".join(desert) + footer_body,
+        defs=world_defs,
+        font_keys=("freeserif", "freeserif_i", "opensans", "opensans_b", "patrick", "libmono"),
     )
 
-    # ── Footer Clickable Row (y=3214..3292) — blends cleanly on dark desert shadow!
-    fy = 3278
-    pig_defs = '<filter id="paintedPigment" x="-4%" y="-12%" width="108%" height="124%"><feTurbulence type="fractalNoise" baseFrequency="0.24" numOctaves="2" seed="17" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter>'
-    rule_grad = f'<linearGradient id="sandStroke" gradientUnits="userSpaceOnUse" x1="{XL}" y1="0" x2="{XR}" y2="0"><stop offset="0" stop-color="#CBBCA0" stop-opacity="0"/><stop offset="0.18" stop-color="#CBBCA0" stop-opacity="0.34"/><stop offset="0.72" stop-color="#D8C4A0" stop-opacity="0.28"/><stop offset="1" stop-color="#CBBCA0" stop-opacity="0"/></linearGradient>'
-    rule_el = f'<path d="M{XL},{fy-54} Q360,{fy-62} 620,{fy-52} T{XR},{fy-56}" fill="none" stroke="url(#sandStroke)" stroke-width="1.1"/>'
-    write_band("lw3-fsig.svg", master, 0, 3214, 882, 3292, f'<g filter="url(#paintedPigment)">{rule_el}<text x="{XL}" y="{fy}" font-family="{DISPLAY}" font-style="italic" font-size="40" fill="#DACCB0" opacity="0.86" letter-spacing="-0.4">Burhanuddin Bohra</text></g>', defs=pig_defs + rule_grad, font_keys=("freeserif_i",))
-    write_band("lw3-fgh.svg", master, 882, 3214, 964, 3292, f'<g filter="url(#paintedPigment)">{rule_el}<text x="{XR-174}" y="{fy-4}" font-family="{DISPLAY}" font-size="18" fill="#C4B69D" opacity="0.86" text-anchor="end">GitHub</text></g>', defs=pig_defs + rule_grad, font_keys=("freeserif",))
-    write_band("lw3-fli.svg", master, 964, 3214, 1062, 3292, f'<g filter="url(#paintedPigment)">{rule_el}<text x="{XR-74}" y="{fy-4}" font-family="{DISPLAY}" font-size="18" fill="#C4B69D" opacity="0.86" text-anchor="end">LinkedIn</text></g>', defs=pig_defs + rule_grad, font_keys=("freeserif",))
-    write_band("lw3-fmail.svg", master, 1062, 3214, W, 3292, f'<g filter="url(#paintedPigment)">{rule_el}<text x="{XR}" y="{fy-4}" font-family="{DISPLAY}" font-style="italic" font-size="19" fill="#E4A952" opacity="0.92" text-anchor="end">Email</text><path d="M{XR-50},{fy+3} Q{XR-24},{fy+5.5} {XR+2},{fy+2}" fill="none" stroke="#DF9F45" stroke-width="1.5" stroke-linecap="round" opacity="0.78"/></g>', defs=pig_defs + rule_grad, font_keys=("freeserif_i",))
-    write_band(
-        "lw3-fbot.svg", master, 0, 3292, W, H,
-        f'<g filter="url(#paintedPigment)">'
-        f'<text x="{XL}" y="{fy+30}" font-family="{DISPLAY}" font-size="16" fill="#B9AA92" opacity="0.78">Full-stack web apps and Wayland desktop tools, built on Arch Linux.</text>'
-        f'<text x="{XL}" y="{fy+56}" font-family="{MONO_NUM}" font-size="11.2" fill="#A0927C" opacity="0.68">Synced {TODAY} UTC</text>'
-        f'<text x="{XR}" y="{fy+30}" font-family="{DISPLAY}" font-style="italic" font-size="16.5" fill="#B4A58E" text-anchor="end" opacity="0.74">Wet sand above, deep water between, dry sand below.</text>'
-        f'<text x="{XR}" y="{fy+56}" font-family="{HAND}" font-size="15.5" fill="#A0927C" text-anchor="end" opacity="0.70" letter-spacing="0.8">OVERxPOWERED</text></g>',
-        defs=pig_defs, font_keys=("freeserif", "freeserif_i", "patrick", "libmono"),
-    )
+    # ── Clean, matching painted-style clickable pill buttons (100% real links, ZERO painting cracks!)
+    gh_icon = '<path d="M-7.5,0.5 C-7.5,-3.6 -4.2,-6.8 0,-6.8 C4.2,-6.8 7.5,-3.6 7.5,0.5 C7.5,3.8 5.3,6.6 2.2,7.6 C1.8,7.7 1.7,7.4 1.7,7.2 L1.7,5.5 C1.7,4.9 1.5,4.5 1.2,4.3 C3.3,4.1 5.4,3.3 5.4,-0.1 C5.4,-1.0 5.0,-1.8 4.4,-2.4 C4.5,-2.6 4.8,-3.5 4.3,-4.7 C4.3,-4.7 3.5,-4.9 1.7,-3.7 C1.1,-3.9 0.5,-4.0 0,-4.0 C-0.5,-4.0 -1.1,-3.9 -1.7,-3.7 C-3.5,-4.9 -4.3,-4.7 -4.3,-4.7 C-4.8,-3.5 -4.5,-2.6 -4.4,-2.4 C-5.0,-1.8 -5.4,-1.0 -5.4,-0.1 C-5.4,3.3 -3.3,4.1 -1.2,4.3 C-1.4,4.5 -1.6,4.8 -1.6,5.2 C-2.1,5.4 -3.1,5.7 -3.8,4.6 C-4.1,4.1 -4.5,4.0 -4.8,4.0 C-5.2,4.0 -4.8,4.3 -4.6,4.5 C-4.1,4.8 -3.8,5.6 -3.5,5.9 C-3.1,6.5 -2.2,6.4 -1.7,6.3 L-1.7,7.2 C-1.7,7.4 -1.8,7.7 -2.2,7.6 C-5.3,6.6 -7.5,3.8 -7.5,0.5 Z" fill="#DACCB0" opacity="0.92"/>'
+    repo_icon = '<rect x="-6.5" y="-6.2" width="13" height="12.4" rx="2" fill="none" stroke="#DACCB0" stroke-width="1.35" opacity="0.92"/><line x1="-2.8" y1="-6.2" x2="-2.8" y2="6.2" stroke="#DACCB0" stroke-width="1.2" opacity="0.82"/><line x1="-0.2" y1="-2.2" x2="3.8" y2="-2.2" stroke="#DACCB0" stroke-width="1.2" stroke-linecap="round" opacity="0.86"/><line x1="-0.2" y1="1.6" x2="3.2" y2="1.6" stroke="#DACCB0" stroke-width="1.2" stroke-linecap="round" opacity="0.86"/>'
+    li_icon = '<rect x="-6.4" y="-6.4" width="12.8" height="12.8" rx="2.3" fill="none" stroke="#DACCB0" stroke-width="1.3" opacity="0.92"/><line x1="-2.9" y1="-1" x2="-2.9" y2="3.5" stroke="#DACCB0" stroke-width="1.35" stroke-linecap="round" opacity="0.92"/><circle cx="-2.9" cy="-3.3" r="0.9" fill="#DACCB0" opacity="0.92"/><path d="M0.3,3.5 L0.3,-1 M0.3,0.4 C0.8,-0.8 3.3,-1.0 3.3,0.7 L3.3,3.5" fill="none" stroke="#DACCB0" stroke-width="1.3" stroke-linecap="round" opacity="0.92"/>'
+    mail_icon = '<rect x="-7.0" y="-4.8" width="14.0" height="9.6" rx="1.8" fill="none" stroke="#F3CE8C" stroke-width="1.35" opacity="0.96"/><path d="M-6.4,-4.2 L0,0.7 L6.4,-4.2" fill="none" stroke="#F3CE8C" stroke-width="1.35" stroke-linejoin="round" opacity="0.96"/>'
 
-    # ── Clean README.md: NO separate black box at bottom, real clickable links on
-    #    both ocean bar & sand footer, and wrap non-link paintings in real URLs so
-    #    clicking them never opens the ugly raw SVG file viewer!
+    write_pill_button("lw4-btn-github.svg", 122, "GitHub", gh_icon, accent=False)
+    write_pill_button("lw4-btn-repos.svg", 156, "Repositories", repo_icon, accent=False)
+    write_pill_button("lw4-btn-linkedin.svg", 136, "LinkedIn", li_icon, accent=False)
+    write_pill_button("lw4-btn-email.svg", 116, "Email", mail_icon, accent=True)
+
+    # ── Clean README.md: ONE unbroken seamless painting + ONE crisp row of real clickable buttons
     readme = (
         '<p align="center">\n'
-        f'<a href="{URL_GITHUB}"><img src="assets/lw3-top.svg" width="100%" alt="Burhanuddin Bohra — {CONTRIB:,} contributions, {COMMITS:,} commits, tech stack washing in with the tide"/></a>\n'
-        f'<a href="{URL_GITHUB}"><img src="assets/lw3-lpad.svg" width="33.74%" alt=""/></a><a href="{URL_GITHUB}"><img src="assets/lw3-github.svg" width="10.25%" alt="GitHub"/></a><a href="{URL_LINKEDIN}"><img src="assets/lw3-linkedin.svg" width="12.50%" alt="LinkedIn"/></a><a href="{URL_EMAIL}"><img src="assets/lw3-email.svg" width="9.75%" alt="Email"/></a><a href="{URL_GITHUB}"><img src="assets/lw3-rpad.svg" width="33.74%" alt=""/></a>\n'
-        f'<a href="{URL_REPOS}"><img src="assets/lw3-mid.svg" width="100%" alt="Deep ocean languages, 53-week dated meteor shower contribution graph, project constellations, OSS dune summits, walking camel"/></a>\n'
-        f'<a href="{URL_GITHUB}"><img src="assets/lw3-fsig.svg" width="73.50%" alt="Burhanuddin Bohra"/></a><a href="{URL_GITHUB}"><img src="assets/lw3-fgh.svg" width="6.83%" alt="GitHub"/></a><a href="{URL_LINKEDIN}"><img src="assets/lw3-fli.svg" width="8.16%" alt="LinkedIn"/></a><a href="{URL_EMAIL}"><img src="assets/lw3-fmail.svg" width="11.49%" alt="Email"/></a>\n'
-        f'<a href="{URL_GITHUB}"><img src="assets/lw3-fbot.svg" width="100%" alt="Wet sand above, deep water between, dry sand below. OVERxPOWERED"/></a>\n'
+        f'  <a href="{URL_REPOS}"><img src="assets/lw4-world.svg" width="100%" alt="Burhanuddin Bohra — Living World: {CONTRIB:,} contributions, {COMMITS:,} commits, tech stack tide, deep ocean languages, 53-week meteor shower, project constellations, OSS summits, desert dunes"/></a>\n'
+        '</p>\n\n'
+        '<p align="center">\n'
+        f'  <a href="{URL_GITHUB}"><img src="assets/lw4-btn-github.svg" height="40" alt="GitHub"/></a>&nbsp;&nbsp;'
+        f'<a href="{URL_REPOS}"><img src="assets/lw4-btn-repos.svg" height="40" alt="Repositories"/></a>&nbsp;&nbsp;'
+        f'<a href="{URL_LINKEDIN}"><img src="assets/lw4-btn-linkedin.svg" height="40" alt="LinkedIn"/></a>&nbsp;&nbsp;'
+        f'<a href="{URL_EMAIL}"><img src="assets/lw4-btn-email.svg" height="40" alt="Email"/></a>\n'
         '</p>\n'
     )
     with open(os.path.join(ROOT, "README.md"), "w") as f:
         f.write(readme)
 
-    print("Built lw3-* seamless bands (with dated 53-week meteor graph) + clean README.md")
+    print("Built seamless lw4-world.svg + clickable lw4-btn-* pills + clean README.md")
 
 
 if __name__ == "__main__":
