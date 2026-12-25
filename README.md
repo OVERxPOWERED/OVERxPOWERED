@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/OVERxPOWERED?tab=repositories"><img src="assets/lw4-world.svg" width="100%" alt="Burhanuddin Bohra — Living World: 2,348 contributions, 1,905 commits, tech stack tide, deep ocean languages, 53-week meteor shower, project constellations, OSS summits, desert dunes"/></a>
+  <a href="https://github.com/OVERxPOWERED?tab=repositories"><img src="assets/lw4-world.svg" width="100%" alt="Burhanuddin Bohra — Living World: 2,369 contributions, 1,922 commits, tech stack tide, deep ocean languages, 53-week meteor shower, project constellations, OSS summits, desert dunes"/></a>
 </p>
 
 <p align="center">
