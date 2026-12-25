@@ -20,10 +20,10 @@ jobs:
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/fetch_stats.py
-      - run: python scripts/build_profile.py
+      - run: python scripts/build_collage.py
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md assets
-          git diff --cached --quiet || git commit -m "chore: refresh living world profile stats" && git push
+          git diff --cached --quiet || git commit -m "chore: refresh collage profile stats" && git push

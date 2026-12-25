@@ -79,7 +79,7 @@ def main():
              "contributions": cc["contributionCalendar"]["totalContributions"], "commits": cc["totalCommitContributions"],
              "prs": cc["totalPullRequestContributions"], "issues": cc["totalIssueContributions"], "streak": streak,
              "langs": [[k, round(v * 100 / tot, 1)] for k, v in top],
-             "days": [d["contributionCount"] for d in days]}
+             "days": [d["contributionCount"] for d in days], "date": days[-1]["date"]}
     for key, fn in (("work", recent_work), ("oss", recent_oss)):
         try: stats[key] = fn()
         except Exception as e:
